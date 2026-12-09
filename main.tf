@@ -54,5 +54,15 @@ resource "azurerm_palo_alto_next_generation_firewall_virtual_hub_strata_cloud_ma
       type         = identity.value.type
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

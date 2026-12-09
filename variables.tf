@@ -31,6 +31,11 @@ Optional:
     - identity (block):
         - identity_ids (required)
         - type (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -68,6 +73,125 @@ EOT
       identity_ids = set(string)
       type         = string
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        can(regex("^[a-zA-Z0-9-]{1,128}$", v.name))
+      )
+    ])
+    error_message = "[from paloAltoNameValidation: must match ^[a-zA-Z0-9-]{1,128}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        length(v.resource_group_name) <= 90
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: invalid when len(value) > 90]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        !endswith(v.resource_group_name, ".")
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must not end with \".\"]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        length(v.resource_group_name) != 0
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        length(v.strata_cloud_manager_tenant_name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        v.destination_nat == null || alltrue([for item in v.destination_nat : (can(regex("^[a-zA-Z0-9-]{1,128}$", item.name)))])
+      )
+    ])
+    error_message = "[from paloAltoNameValidation: must match ^[a-zA-Z0-9-]{1,128}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        v.destination_nat == null || alltrue([for item in v.destination_nat : (contains(["TCP", "UDP"], item.protocol))])
+      )
+    ])
+    error_message = "must be one of: TCP, UDP"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        v.destination_nat == null || alltrue([for item in v.destination_nat : (item.backend_config == null || (item.backend_config.port >= 1 && item.backend_config.port <= 65535))])
+      )
+    ])
+    error_message = "must be between 1 and 65535"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        v.destination_nat == null || alltrue([for item in v.destination_nat : (item.frontend_config == null || (item.frontend_config.port >= 1 && item.frontend_config.port <= 65535))])
+      )
+    ])
+    error_message = "must be between 1 and 65535"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        v.marketplace_offer_id == null || (length(v.marketplace_offer_id) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        v.plan_id == null || (length(v.plan_id) >= 1 && length(v.plan_id) <= 50)
+      )
+    ])
+    error_message = "must be between 1 and 50 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        v.identity == null || (contains(["UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.palo_alto_next_generation_firewall_virtual_hub_strata_cloud_managers : (
+        v.tags == null || (length(v.tags) <= 50)
+      )
+    ])
+    error_message = "[from tags.Validate: invalid when len(value) > 50]"
+  }
+  # Note: 25 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
